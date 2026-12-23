@@ -1,0 +1,13 @@
+/dist/
+/ui/panel.html
+/evidence/
+/.codex/
+/sessions/
+node_modules/
+*.sqlite*
+*.db
+*.jsonl
+*.log
+.env*
+*.pem
+*.key

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>任务进度 · 会话看板</title>
+<style>
+:root{color-scheme:dark;--bg:#2d2d2b;--active:#3f3f3d;--hover:#363634;--fg:#efefed;--sub:#b3b3ae;--rule:#484846;--num:Consolas,monospace;--ease:cubic-bezier(.2,.75,.25,1);background:var(--bg);color:var(--fg);font:14px/1.55 "HarmonyOS Sans SC","Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;scrollbar-width:thin;scrollbar-color:#62625e transparent}
+*{box-sizing:border-box}
+body,h1,h2,dl,dd,p{margin:0}
+main{max-width:740px;margin:auto;padding:14px clamp(16px,4.5vw,28px) 12px}
+button{background:none;color:inherit;border:0;font:inherit;border-radius:8px;cursor:pointer;padding:0;transition:background .14s,color .14s}
+button:hover{background:var(--hover)}
+button:focus-visible{outline:2px solid #e2b39e;outline-offset:-2px}
+svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header,.flex,.summary,nav,nav button,#stats,.stat,.stat span,.group-title,.total{display:flex;align-items:center}
+header{gap:9px}
+header>svg{width:18px;height:18px;color:var(--fg)}
+h1,h2,.group-title{font-size:14px;font-weight:600;letter-spacing:.02em}
+h1{font-size:15px}
+.sub,small,dt,#count{font-size:12px;color:var(--sub)}
+.flex,.summary{justify-content:space-between;gap:8px}
+nav{margin:10px 0 0;gap:4px;border-bottom:1px solid var(--rule);padding-bottom:11px}
+nav button{gap:7px;color:var(--sub);padding:5px 12px;font-size:13px}
+nav button[aria-selected=true]{color:#fafaf8;background:var(--active);font-weight:600}
+#stats{gap:clamp(14px,5vw,30px);margin:14px 0 16px}
+.stat,.stat span{gap:6px;font-size:13px;color:var(--sub)}
+.stat b{font:600 15px var(--num);color:var(--fg)}
+.stat svg,.task>svg{color:var(--tone);width:15px;height:15px}
+.summary h2{font-size:15px}
+.meter{height:4px;border-radius:4px;background:#484846;margin:10px 0;overflow:hidden}
+.meter i{display:block;height:100%;background:#d8d8d3;transform-origin:left;border-radius:inherit}
+#overall{margin:9px 0 15px}
+#overall i{background:#92cbb0}
+.group+.group{margin-top:clamp(9px,calc(3vh - 10px),14px)}
+.group-title,.task{width:calc(100% + 16px);margin-left:-8px;padding:7px 8px;gap:8px;text-align:left}
+.group-title small{margin-left:auto;font:13px var(--num);letter-spacing:0}
+.group-title svg{transition:transform .22s var(--ease);color:var(--sub)}
+.group-title[aria-expanded=false] svg{transform:rotate(-90deg)}
+.children{display:grid;grid-template-rows:1fr;transition:grid-template-rows .22s var(--ease),opacity .17s}
+.children[inert]{grid-template-rows:0fr;opacity:0}
+.children>div{overflow:hidden;padding-inline:8px;margin-inline:-8px}
+.task{position:relative;display:block;padding:clamp(6px,calc(3vh - 13px),11px) 8px clamp(6px,calc(3vh - 13px),11px) 51px}
+.task:before,.task:after{content:"";position:absolute;left:15px;top:0;width:11px;height:100%;border-left:1px solid #51514e;pointer-events:none}
+.task:after{height:clamp(16px,calc(3vh - 3px),21px);border-bottom:1px solid #51514e;border-bottom-left-radius:5px}
+.task:last-child:before{display:none}
+.task>svg{position:absolute;left:31px;top:clamp(9px,calc(3vh - 10px),14px)}
+.task strong{font-size:14px;font-weight:500;letter-spacing:.01em}
+.task small{font-size:12px;white-space:nowrap}
+.task[data-state="0"] strong{color:#c0c0bb}
+.task[data-state="2"] small{color:#9ac9b1}
+.task .sub{display:block;font-size:12.5px;line-height:1.6;margin-top:4px;overflow-wrap:anywhere}
+.task .sub em{font:13px var(--num);font-style:normal}
+.total{justify-content:space-between;margin:0 0 21px;padding-bottom:16px;border-bottom:1px solid var(--rule)}
+.total strong{font:600 21px var(--num)}
+.usage{margin:18px 0 0;font-size:13px}
+.usage .sub{font:13px var(--num)}
+.usage b{display:inline-block;width:48px;text-align:right;font-weight:500;color:var(--fg)}
+dialog{width:min(360px,92vw);background:#363634;color:var(--fg);border:1px solid #50504d;border-radius:15px;padding:16px 19px 20px;box-shadow:0 12px 40px #0004}
+dialog::backdrop{background:#10100f66}
+.icon{display:grid;place-items:center;width:28px;height:28px;color:var(--sub)}
+.icon:hover{background:var(--active)}
+dialog p{font-size:13px;margin:10px 0 16px;color:#d6d6d2}
+dl{display:grid;grid-template-columns:auto auto;gap:11px;align-items:center}
+dd{text-align:right;font:13px var(--num)}
+@media(max-width:355px){main{padding-inline:13px}.task{padding-left:46px}.task>svg{left:27px}.stat,.stat span{gap:4px;font-size:12px}#stats{gap:12px}.task strong{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.ring{display:block;flex:none;box-sizing:border-box;color:#d4d4d2;width:15px;height:15px;border-radius:50%;background:conic-gradient(from 35deg,#686866 0%,#777775 38%,#999996 60%,#d4d4d2 83%,#e1e1df 94%,#686866 100%);mask:radial-gradient(closest-side,transparent 69%,#000 79%,#000 90%,transparent 100%)}
+.stat .ring,.task .ring{position:relative;inset:auto;border:0;box-shadow:none}
+.task>.ring{position:absolute;left:31px;top:clamp(9px,calc(3vh - 10px),14px)}
+@media(max-width:355px){.task>.ring{left:27px}}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:no-preference){.ring{animation:orbit 3.6s linear infinite}}#stats{flex-wrap:wrap;row-gap:8px}.task strong,dd,.group-title{overflow-wrap:anywhere;min-width:0}.task small,.group-title small{white-space:nowrap}.task{display:block}.group-title{position:sticky;top:0;background:var(--bg);z-index:1}#coverage{margin-bottom:16px}.meter i{transition:width .25s}#groups{font-size:13px}#signal{max-width:55%;text-align:right}
+.stat b{display:inline-grid;overflow:hidden;line-height:1.3;min-width:1ch}
+.stat b i{grid-area:1/1;font-style:normal}
+#overall i{transition:none}
+.group-title{background:#3b3b39;padding:9px 12px;font-weight:500}
+.group-title:hover{background:#424240}
+.group-title .folder{transform:none!important;width:17px;height:17px;color:#e2e2de}
+.group-title svg:last-child{width:14px;height:14px}
+.task{padding-left:61px}
+.task:before,.task:after{left:20px;width:14px}
+.task:after{border-bottom-left-radius:9px}
+.task .activity{position:absolute;left:36px;top:clamp(6px,calc(3vh - 13px),11px);width:22px;height:22px;display:grid;place-items:center;color:var(--tone)}
+.activity svg{width:18px;height:18px;overflow:visible}
+.activity .leaf{fill:var(--bg);stroke-width:1.6}
+.task:hover .leaf{fill:var(--hover)}
+.leaf.next{opacity:0}
+.terminal,.document{stroke-width:1.7}
+.children[inert] .ring{animation-play-state:paused}
+@media(max-width:355px){.task{padding-left:54px}.task .activity{left:30px}.task:before,.task:after{left:17px;width:10px}}
+
+main{max-width:540px;padding:17px 22px 24px}
+.task{padding-block:9px}
+.task .activity{top:9px}
+.task:after{height:19px}
+.task .sub{margin-top:2px}
+.task[data-state="2"] .sub{color:#aaa9a4}
+.task[data-state="0"] strong{color:#c2c2bd}
+.task[data-status="running"] small{color:#dededb}
+h3{font-size:12px;color:var(--sub);font-weight:500;margin:14px 0 4px}
+dialog p{margin:4px 0 12px}
+.member{padding:8px 0;border-top:1px solid var(--rule);font-size:13px}
+.member .sub{display:block;margin-top:3px}
+.empty{color:var(--sub);font-size:13px;line-height:1.9;padding:18px 0 8px}
+.empty span{display:block;font-size:12px;color:#969692}
+@media(max-width:355px){main{padding-inline:14px}}
+</style>
+<main>
+<header><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m2 5 1.5 1.5 3-3M10 5h8M2 11l1.5 1.5 3-3M10 11h8M3 17h2m5 0h8"/></svg><h1>任务进度</h1>
+<span id="signal" class="sub" style="margin-left:auto">等待连接</span></header>
+<nav role="tablist"><button id="tab-tree" role="tab" aria-selected="true" aria-controls="tree"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 3v14h14M6 6h6m-4 4h8m-10 4h4"/></svg>任务树</button><button id="tab-resources" role="tab" aria-selected="false" aria-controls="resources"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16v-5m6 5V4m6 12V8" stroke-width="2.5"/></svg>资源</button></nav>
+<div id="stats"></div>
+<section id="tree" role="tabpanel" aria-labelledby="tab-tree">
+<div class="summary"><h2 id="groupName">当前任务</h2><span id="count"></span></div>
+<div class="meter" id="overall" role="progressbar" aria-label="已完成任务"><i style="width:0"></i></div>
+<div id="groups"></div>
+</section>
+<section id="resources" role="tabpanel" aria-labelledby="tab-resources" hidden><div class="total flex"><span>累计 Token</span><strong id="tokens"></strong></div><p class="sub" id="coverage"></p><h2>最近输入 / 上下文窗口</h2><p class="sub">按最近一次上报计算，缺失项显示为 —</p><div id="usage"></div></section>
+</main>
+<dialog aria-labelledby="detailTitle"><div class="flex"><h2 id="detailTitle"></h2><button id="close" aria-label="关闭" class="icon"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15"/></svg></button></div><div id="info"></div></dialog>
