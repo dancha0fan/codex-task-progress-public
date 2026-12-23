@@ -1,5 +1,13 @@
 # Task Progress 1.2.2
 
+<p align="center">
+  <img src="docs/sidebar-preview.png" alt="Task Progress sidebar showing the task tree, phase progress and activity states (demo data)" width="440">
+</p>
+
+*Interface preview with demo data, not a real conversation.*
+
+[![Node 24 CI](https://github.com/dancha0fan/codex-task-progress-public/actions/workflows/ci.yml/badge.svg)](https://github.com/dancha0fan/codex-task-progress-public/actions/workflows/ci.yml)
+
 [中文](README.md)
 
 Follow a local Codex conversation in the desktop sidebar. Expand tasks to see details and agent activity, or switch to 资源 for token usage. The panel is in Chinese. It reads local records and needs no separate API key.
@@ -8,7 +16,9 @@ Follow a local Codex conversation in the desktop sidebar. Expand tasks to see de
 
 Use Git, Node.js 24 on PATH and a Codex CLI with plugin commands. The desktop app must support MCP Apps thread entries and share the CLI's Codex home. Use a trusted workspace. Check `codex plugin marketplace list` for a conflicting progress-local entry first. Run each command separately and stop on error.
 
-```powershell
+The commands work in PowerShell, bash and zsh. Native desktop behavior has been tested in Windows; compatibility with the macOS/Linux client still needs verification.
+
+```sh
 git clone https://github.com/dancha0fan/codex-task-progress-public.git codex-task-progress
 cd codex-task-progress
 node build.mjs
@@ -25,7 +35,7 @@ Open a local conversation, click **+** in the right tab bar and select **任务�
 
 Close the panel and run these commands in the original checkout. Building replaces dist/progress-local. If moving the checkout, remove the old registration first and register the new location.
 
-```powershell
+```sh
 git pull --ff-only
 node build.mjs
 codex plugin remove task-progress@progress-local
@@ -37,7 +47,7 @@ codex plugin list -m progress-local --json
 
 Remove the plugin and its dedicated marketplace. This leaves the checkout, conversations and plans intact.
 
-```powershell
+```sh
 codex plugin remove task-progress@progress-local
 codex plugin marketplace remove progress-local
 ```

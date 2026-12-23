@@ -1,5 +1,13 @@
 # Task Progress · 任务进度 1.2.2
 
+<p align="center">
+  <img src="docs/sidebar-preview.png" alt="任务进度侧栏：任务树、阶段进度、执行中和完成状态（示例数据）" width="440">
+</p>
+
+*界面预览，使用示例数据，不包含真实会话。*
+
+[![Node 24 CI](https://github.com/dancha0fan/codex-task-progress-public/actions/workflows/ci.yml/badge.svg)](https://github.com/dancha0fan/codex-task-progress-public/actions/workflows/ci.yml)
+
 [English](README.en.md)
 
 在 Codex 桌面端的右侧栏查看本地会话的任务树、执行动效和资源用量。只读，不需要 API Key。界面为中文。
@@ -8,7 +16,9 @@
 
 需要 Git、Node.js 24 和支持插件命令的 Codex CLI。桌面端需支持 MCP Apps 会话入口，并与 CLI 共用同一 Codex 数据目录。请在可信的本地工作区使用。先用 `codex plugin marketplace list` 确认没有同名市场。逐行运行，出错时停下。
 
-```powershell
+下面的命令适用于 PowerShell、bash 和 zsh；插件原生桌面体验以已验证的 Windows 环境为准，macOS/Linux 客户端兼容性仍需实测。
+
+```sh
 git clone https://github.com/dancha0fan/codex-task-progress-public.git codex-task-progress
 cd codex-task-progress
 node build.mjs
@@ -23,7 +33,7 @@ codex plugin list -m progress-local --json
 
 等当前任务结束，关闭面板。在原仓库目录更新。构建会重建 dist/progress-local，勿在其中保存自己的文件。若换了目录，先按卸载步骤移除旧市场，再从新目录注册。
 
-```powershell
+```sh
 git pull --ff-only
 node build.mjs
 codex plugin remove task-progress@progress-local
@@ -33,7 +43,7 @@ codex plugin list -m progress-local --json
 
 卸载插件及其专用市场，保留会话、计划和源码。
 
-```powershell
+```sh
 codex plugin remove task-progress@progress-local
 codex plugin marketplace remove progress-local
 ```
@@ -95,7 +105,7 @@ codex plugin marketplace remove progress-local
 
 使用 Node.js 24，无需安装 npm 依赖。在项目根目录运行
 
-```powershell
+```sh
 node --test tests/*.test.mjs
 node build.mjs
 ```
